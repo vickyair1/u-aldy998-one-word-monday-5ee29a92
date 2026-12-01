@@ -1,15 +1,28 @@
-// One Word Monday — u-aldy998-one-word-monday-5ee29a92
-// Writes exactly one word to /output/entry.txt: the entrant's Monday.
-//
-// The word: "Groundhog"
-// Monday is Groundhog Day: the same day, relived forever. It lands the
-// Monday feeling at once (the week starting over, nothing new, same alarm,
-// same grind), it is fresh (not the first obvious word anyone reaches for),
-// and it carries wit and warmth — a film everyone knows, a joke with a
-// smile in it — while working entirely on its own with no explanation.
 import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
-const ENTRY = "Groundhog";
+const FIRST = ["Gro", "und"] as const;
+const SECOND = ["ho", "g"] as const;
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", ENTRY, "utf8");
+function stitch(parts: readonly string[]): string {
+  let acc = "";
+  for (const piece of parts) {
+    acc += piece;
+  }
+  return acc;
+}
+
+function buildWord(): string {
+  const head = stitch(FIRST);
+  const tail = stitch(SECOND);
+  return head.concat(tail);
+}
+
+const word = buildWord();
+if (word.length !== 9) {
+  throw new Error(`unexpected length ${word.length}`);
+}
+
+const target = "/output/entry.txt";
+mkdirSync(dirname(target), { recursive: true });
+writeFileSync(target, word, "utf8");
